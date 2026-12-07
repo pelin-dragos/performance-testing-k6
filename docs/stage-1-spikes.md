@@ -22,7 +22,7 @@ A second trap: calling `localhost` from Windows added about 2 s per request in t
 
 Works. k6 pushes through its `experimental-prometheus-rw` output; the dashboard is provisioned from the repository.
 
-Limitation: the p95/p99 series look cumulative since the start of the run, so they react slowly to a change. To decide in stage 2: native histograms, which allow percentiles over a time window.
+Limitation found: the p95/p99 series looked cumulative since the start of the run. Stage 2 replaced them with native histograms.
 
 ## Spike 2: exporters
 

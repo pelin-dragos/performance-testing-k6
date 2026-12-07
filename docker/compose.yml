@@ -93,7 +93,9 @@ services:
     environment:
       BASE_URL: http://web
       K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
-      K6_PROMETHEUS_RW_TREND_STATS: "p(50),p(95),p(99),max"
+      # Histograms instead of precomputed percentiles, so the dashboard can show the percentile of
+      # the last 30 seconds rather than of everything since the run started.
+      K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM: "true"
     volumes:
       - ../k6:/k6:ro
     depends_on:

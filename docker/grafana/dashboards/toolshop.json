@@ -43,7 +43,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Response time p95 (since the run started)",
+      "title": "Response time p95 (last 30 s)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -67,7 +67,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (name) (k6_http_req_duration_p95)",
+          "expr": "histogram_quantile(0.95, sum by (name) (rate(k6_http_req_duration_seconds[30s])))",
           "legendFormat": "{{name}}"
         }
       ]
@@ -75,7 +75,7 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Response time p99 (since the run started)",
+      "title": "Response time p99 (last 30 s)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -99,7 +99,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (name) (k6_http_req_duration_p99)",
+          "expr": "histogram_quantile(0.99, sum by (name) (rate(k6_http_req_duration_seconds[30s])))",
           "legendFormat": "{{name}}"
         }
       ]

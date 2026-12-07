@@ -1,18 +1,23 @@
 """Start the application under test with its monitoring, and run k6 against it.
 
-Usage: python scripts/stack.py {up|reset|down}
+Usage: python scripts/stack.py {up|reset|smoke|down}
+       python scripts/stack.py data [extra products]
        python scripts/stack.py run <script.js> [k6 options...]
-       python scripts/stack.py smoke
+       python scripts/stack.py measure <script.js> [k6 options...]
 
   up     fetch the pinned sources, build, start everything, seed the database
   reset  drop and re-seed the database and empty the cache
+  data   add the test users, and optionally many more products
   run    run a script from k6/ and send its metrics to Prometheus
+  measure  reset, add the test users, then run: every measured run starts from the same state.
+           Set PERF_PRODUCTS=5000 to measure on the larger catalogue.
   smoke  up, then run the smoke test: the one command that proves the setup works
   down   stop everything and remove the volumes
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import time
@@ -31,6 +36,9 @@ COMMIT = "fbe6d4165262001eccec0a39d08c3567fa154192"
 
 READY_URL = "http://127.0.0.1:8091/products"
 READY_TIMEOUT_SECONDS = 180
+
+PERF_USERS = 50  # must match k6/lib/auth.js
+MAX_EXTRA_PRODUCTS = 100_000
 
 
 def compose(*args: str) -> int:
@@ -66,6 +74,50 @@ def reset() -> None:
     Toolshop caches listings in files, which survive a re-seed and would point at old IDs.
     """
     checked("exec", "-T", "laravel-api", "php", "artisan", "migrate:fresh", "--seed", "--force")
+    checked("exec", "-T", "laravel-api", "php", "artisan", "cache:clear")
+
+
+def data_sql(extra_products: int) -> str:
+    """SQL that adds test users and copies of seeded products. Repeatable after `reset`.
+
+    Users are inserted directly because registration calls an external password-breach service,
+    and load tests must not send traffic to hosts we do not own. They copy the seeded
+    customer's password hash.
+    """
+    if not 0 <= extra_products <= MAX_EXTRA_PRODUCTS:
+        raise ValueError(f"extra products must be between 0 and {MAX_EXTRA_PRODUCTS}")
+    sql = f"""
+SET SESSION max_recursive_iterations = {MAX_EXTRA_PRODUCTS + 1};
+INSERT INTO users (id, first_name, last_name, street, city, country, dob, email, password, role)
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {PERF_USERS})
+SELECT CONCAT('PERFUSER', LPAD(i, 18, '0')), 'Perf', 'User', street, city, country, dob,
+       CONCAT('perf', i, '@example.test'), password, 'user'
+FROM n JOIN users ON email = 'customer@practicesoftwaretesting.com';
+"""
+    if extra_products:
+        sql += f"""
+INSERT INTO products (id, name, description, stock, price, is_location_offer, is_rental,
+                      co2_rating, brand_id, category_id, product_image_id)
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {extra_products}),
+seed AS (SELECT p.*, ROW_NUMBER() OVER (ORDER BY id) - 1 AS k, COUNT(*) OVER () AS total
+         FROM products p)
+SELECT CONCAT('PERFPROD', LPAD(i, 18, '0')), CONCAT(name, ' ', i), description, stock, price,
+       is_location_offer, is_rental, co2_rating, brand_id, category_id, product_image_id
+FROM n JOIN seed ON k = i % total;
+"""
+    return sql
+
+
+def data(extra_products: str = "0") -> None:
+    try:
+        sql = data_sql(int(extra_products))
+    except ValueError as error:
+        sys.exit(str(error))
+    command = ["docker", "compose", "-f", str(COMPOSE_FILE), "exec", "-T", "mariadb",
+               "mysql", "-uroot", "-proot", "toolshop"]  # fmt: skip
+    code = subprocess.run(command, input=sql, text=True).returncode
+    if code:
+        sys.exit(code)
     checked("exec", "-T", "laravel-api", "php", "artisan", "cache:clear")
 
 
@@ -114,9 +166,16 @@ def run(script: str, *extra: str) -> None:
         sys.exit(code)
 
 
+def measure(script: str, *extra: str) -> None:
+    reset()
+    data(os.environ.get("PERF_PRODUCTS", "0"))
+    run(script, *extra)
+
+
 def smoke() -> None:
     up()
-    run("smoke.js")
+    data()
+    run("smoke.js", "-e", "THINK=0")
 
 
 def down() -> None:
@@ -127,8 +186,10 @@ COMMANDS = {"up": up, "reset": reset, "down": down, "smoke": smoke}
 
 
 def main(argv: list[str]) -> None:
-    if len(argv) >= 2 and argv[0] == "run":
-        run(argv[1], *argv[2:])
+    if len(argv) >= 2 and argv[0] in ("run", "measure"):
+        (run if argv[0] == "run" else measure)(argv[1], *argv[2:])
+    elif argv[:1] == ["data"] and len(argv) <= 2:
+        data(*argv[1:])
     elif len(argv) == 1 and argv[0] in COMMANDS:
         COMMANDS[argv[0]]()
     else:
