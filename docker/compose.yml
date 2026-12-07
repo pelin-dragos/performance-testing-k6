@@ -98,6 +98,7 @@ services:
       K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM: "true"
     volumes:
       - ../k6:/k6:ro
+      - ../reports:/reports
     depends_on:
       - web
 

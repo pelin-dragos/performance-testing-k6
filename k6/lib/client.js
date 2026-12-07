@@ -5,10 +5,17 @@ import { check, fail } from "k6";
 
 const BASE_URL = __ENV.BASE_URL;
 
-function params(name, token) {
+// `phase` keeps the requests of setup() (virtual user 0) out of the measured numbers, and `kind`
+// lets a threshold cover all reads.
+function params(method, name, token) {
   const headers = { "Content-Type": "application/json", Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
-  return { headers, tags: { name } };
+  const tags = {
+    name: `${method} ${name}`,
+    kind: method === "GET" ? "read" : "write",
+    phase: __VU === 0 ? "setup" : "load",
+  };
+  return { headers, tags };
 }
 
 // A fast error page must not count as success. A failed check ends the iteration, because the
@@ -23,11 +30,11 @@ function expect(response, status, name, hasContent) {
 
 export function get(path, name, hasContent, token) {
   const label = `GET ${name}`;
-  return expect(http.get(`${BASE_URL}${path}`, params(label, token)), 200, label, hasContent);
+  return expect(http.get(`${BASE_URL}${path}`, params("GET", name, token)), 200, label, hasContent);
 }
 
 export function post(path, name, body, status, hasContent, token) {
   const label = `POST ${name}`;
-  const response = http.post(`${BASE_URL}${path}`, JSON.stringify(body), params(label, token));
+  const response = http.post(`${BASE_URL}${path}`, JSON.stringify(body), params("POST", name, token));
   return expect(response, status, label, hasContent);
 }
