@@ -1,0 +1,160 @@
+# The application under test (nginx -> PHP-FPM -> MariaDB, plus a mail catcher), the monitoring
+# around it, and the load generator. Use `python scripts/stack.py`, not this file by hand.
+#
+# CPU and memory limits are part of every result: a number is only comparable with another one
+# taken under the same limits. The application is sized to fit a 4 vCPU CI runner.
+name: toolshop-performance-under-test
+
+services:
+  mariadb:
+    image: yobasystems/alpine-mariadb:10.6.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root # public seed values of a throwaway local database
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+    cpus: 1.0
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  laravel-api:
+    build:
+      context: ../.toolshop/_docker
+      dockerfile: api.docker
+      target: development
+    working_dir: /var/www
+    environment:
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
+      DB_PORT: "3306"
+      DB_HOST: mariadb
+      host: localhost
+      DISABLE_LOGGING: "false"
+    cpus: 2.0
+    mem_limit: 1g
+    volumes:
+      - api-source:/var/www
+      - ./php/zz-status.conf:/usr/local/etc/php-fpm.d/zz-status.conf:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../.toolshop/_docker
+      dockerfile: web.docker
+    ports:
+      - "127.0.0.1:8091:80"
+    cpus: 0.5
+    mem_limit: 256m
+    volumes:
+      - api-source:/var/www:ro
+    depends_on:
+      - laravel-api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/status || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # Registration and checkout send e-mail inside the request, so an SMTP server must exist.
+  mailcatcher:
+    image: dockage/mailcatcher:0.9.0
+    cpus: 0.5
+    mem_limit: 256m
+
+  # Copies the sources into a volume and installs the PHP dependencies there. PHP must not read
+  # them through a bind mount: on Docker Desktop for Windows that made requests 13 times slower,
+  # so the results described the file sharing, not the application (docs/stage-1-spikes.md).
+  composer:
+    profiles: ["setup"]
+    image: composer:2.6.6
+    working_dir: /var/www
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        cp -a /sources/. /var/www/
+        && composer install --no-dev --optimize-autoloader --no-interaction
+        --ignore-platform-req=ext-ffi
+        && chmod -R a+rwX storage bootstrap/cache
+    volumes:
+      - ../.toolshop/sprint5/API:/sources:ro
+      - api-source:/var/www
+
+  # --- load generator ------------------------------------------------------------------------
+  k6:
+    profiles: ["load"]
+    image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      BASE_URL: http://web
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: "p(50),p(95),p(99),max"
+    volumes:
+      - ../k6:/k6:ro
+    depends_on:
+      - web
+
+  # --- monitoring ----------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    environment:
+      # Read-only anonymous access on localhost only: there is no password to manage or leak.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+  # Reads container CPU and memory. It needs the Docker socket and host paths, which is broad
+  # access: acceptable on a local or CI machine, not something to copy to a shared host.
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    command: ["--docker_only=true", "--housekeeping_interval=2s", "--store_container_labels=false",
+      "--whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.21.0@sha256:afad0c59a154fea24ca5ea0e6f95f2b0b168601b111266963dc8a347715b5318
+    command: ["--mysqld.address=mariadb:3306", "--mysqld.username=root"]
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: root
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  php-fpm-exporter:
+    image: hipages/php-fpm_exporter:2.2.0@sha256:9b5be9d3d9551e5f0155988dd799c55d6a5c08d1ce47218fccd1b030cfdd3447
+    environment:
+      PHP_FPM_SCRAPE_URI: tcp://laravel-api:9001/status
+    depends_on:
+      - laravel-api
+
+volumes:
+  api-source:
