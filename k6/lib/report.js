@@ -76,3 +76,50 @@ export function summary(script) {
     };
   };
 }
+
+// Profiles with steps: one set of numbers per step.
+export function stepThresholds(labels) {
+  return Object.fromEntries(
+    labels.flatMap((step) => [
+      [`http_req_duration{phase:load,step:${step},kind:read}`, ["max>=0"]],
+      [`http_req_duration{phase:load,step:${step},kind:write}`, ["max>=0"]],
+      [`http_req_failed{phase:load,step:${step}}`, ["rate>=0"]],
+      [`http_req_failed{phase:load,step:${step},kind:write}`, ["rate>=0"]],
+      [`http_reqs{phase:load,step:${step}}`, ["count>=0"]],
+    ]),
+  );
+}
+
+export function stepSummary(profile, timeline) {
+  return (data) => {
+    const values = (metric) => data.metrics[metric]?.values ?? {};
+    const steps = timeline.map((s) => {
+      const tags = `phase:load,step:${s.label}`;
+      const reads = values(`http_req_duration{${tags},kind:read}`);
+      const writes = values(`http_req_duration{${tags},kind:write}`);
+      const requests = values(`http_reqs{${tags}}`).count ?? 0;
+      return {
+        ...s,
+        requests,
+        requestsPerSecond: requests / s.hold,
+        failedRate: values(`http_req_failed{${tags}}`).rate ?? 0,
+        writeFailedRate: values(`http_req_failed{${tags},kind:write}`).rate ?? 0,
+        readP95: reads["p(95)"] ?? null,
+        readP99: reads["p(99)"] ?? null,
+        writeP95: writes["p(95)"] ?? null,
+        writeP99: writes["p(99)"] ?? null,
+      };
+    });
+    const result = {
+      profile,
+      startedAt: data.setup_data.startedAt,
+      requests: values("http_reqs").count ?? 0,
+      droppedIterations: values("dropped_iterations").count ?? 0,
+      steps,
+    };
+    return {
+      stdout: `\n${profile}: ${result.requests} requests, ${result.droppedIterations} dropped\n`,
+      [`/reports/profile-${profile}.json`]: JSON.stringify(result, null, 2),
+    };
+  };
+}

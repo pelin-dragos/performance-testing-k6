@@ -33,3 +33,7 @@ python_version = "3.12"
 strict = true
 files = ["scripts", "tests"]
 mypy_path = "scripts"
+
+[tool.ruff.lint.isort]
+# `baseline/` also exists as a folder of results, which would confuse the guess.
+known-first-party = ["baseline", "load", "stack"]

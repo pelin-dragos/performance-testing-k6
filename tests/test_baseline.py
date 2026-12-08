@@ -1,7 +1,8 @@
 from typing import Any
 
-import baseline
 import pytest
+
+import baseline
 
 
 def run(p95: float, count: int = 1000) -> dict[str, Any]:

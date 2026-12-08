@@ -63,6 +63,8 @@ services:
   # Registration and checkout send e-mail inside the request, so an SMTP server must exist.
   mailcatcher:
     image: dockage/mailcatcher:0.9.0
+    # It keeps every message in memory. Without a limit it ran out of memory during the soak.
+    command: ["mailcatcher", "-f", "--ip", "0.0.0.0", "--messages-limit", "100"]
     cpus: 0.5
     mem_limit: 256m
 

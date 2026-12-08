@@ -1,0 +1,217 @@
+{
+  "conditions": {
+    "measuredAt": "2026-12-08 07:10 UTC",
+    "host": "Windows 11",
+    "docker": {
+      "version": "29.9.3",
+      "cpus": 32,
+      "memoryBytes": 33174536192
+    },
+    "k6Image": "grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276",
+    "containerLimits": {
+      "k6": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "laravel-api": {
+        "cpus": 2,
+        "memoryBytes": 1073741824
+      },
+      "mailcatcher": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      },
+      "mariadb": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "web": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      }
+    },
+    "applicationCommit": "fbe6d4165262001eccec0a39d08c3567fa154192",
+    "data": "seed plus 50 test users",
+    "cache": "warm"
+  },
+  "profile": "spike",
+  "startedAt": 1796713842512,
+  "requests": 77213,
+  "droppedIterations": 1876,
+  "steps": [
+    {
+      "label": "before",
+      "perMinute": 1200,
+      "ramp": 0,
+      "hold": 120,
+      "rampStart": 0,
+      "holdStart": 0,
+      "end": 120,
+      "requests": 15566,
+      "requestsPerSecond": 129.71666666666667,
+      "failedRate": 0,
+      "readP95": 7.185465749999999,
+      "readP99": 9.94231771000001,
+      "writeP95": 36.38076919999999,
+      "writeP99": 47.848682060000016,
+      "monitoring": {
+        "apiCpu": 0.6405793601601794,
+        "webCpu": 0.05467809997541394,
+        "dbCpu": 0.05666624604379364,
+        "k6Cpu": 0.08810161363294988,
+        "apiMemory": 93855744.0,
+        "dbMemory": 174903296.0,
+        "k6Memory": 1236783104.0,
+        "fpmActive": 3.0,
+        "fpmQueue": 0.0,
+        "dbThreads": 3.0,
+        "dropped": 0
+      }
+    },
+    {
+      "label": "peak",
+      "perMinute": 6000,
+      "ramp": 10,
+      "hold": 60,
+      "rampStart": 120,
+      "holdStart": 130,
+      "end": 190,
+      "requests": 27172,
+      "requestsPerSecond": 452.8666666666667,
+      "failedRate": 0,
+      "readP95": 2615.583406,
+      "readP99": 2665.90268071,
+      "writeP95": 2634.2389259499996,
+      "writeP99": 2678.74881005,
+      "monitoring": {
+        "apiCpu": 1.9549352463021243,
+        "webCpu": 0.13816855869341677,
+        "dbCpu": 0.1246390449072819,
+        "k6Cpu": 0.24467697980894357,
+        "apiMemory": 99065856.0,
+        "dbMemory": 177020928.0,
+        "k6Memory": 1608146944.0,
+        "fpmActive": 5.0,
+        "fpmQueue": 1032.0,
+        "dbThreads": 2.0,
+        "dropped": 1710
+      }
+    },
+    {
+      "label": "after-0-30s",
+      "perMinute": 1200,
+      "ramp": 10,
+      "hold": 30,
+      "rampStart": 190,
+      "holdStart": 200,
+      "end": 230,
+      "requests": 3930,
+      "requestsPerSecond": 131,
+      "failedRate": 0,
+      "readP95": 1497.4021712499996,
+      "readP99": 1925.7128948699997,
+      "writeP95": 1552.76724075,
+      "writeP99": 2190.7459166999993,
+      "monitoring": {
+        "apiCpu": 1.5042144620212956,
+        "webCpu": 0.09992437920162484,
+        "dbCpu": 0.1251435854239064,
+        "k6Cpu": 0.16359638387155265,
+        "apiMemory": 99168256.0,
+        "dbMemory": 176902144.0,
+        "k6Memory": 1632706560.0,
+        "fpmActive": 5.0,
+        "fpmQueue": 846.0,
+        "dbThreads": 3.0,
+        "dropped": 166
+      }
+    },
+    {
+      "label": "after-30-60s",
+      "perMinute": 1200,
+      "ramp": 0,
+      "hold": 30,
+      "rampStart": 230,
+      "holdStart": 230,
+      "end": 260,
+      "requests": 3903,
+      "requestsPerSecond": 130.1,
+      "failedRate": 0,
+      "readP95": 7.0583845,
+      "readP99": 9.667339999999992,
+      "writeP95": 35.92772639999999,
+      "writeP99": 41.40368332000006,
+      "monitoring": {
+        "apiCpu": 0.6812690379443989,
+        "webCpu": 0.0599249242549849,
+        "dbCpu": 0.0556284470893361,
+        "k6Cpu": 0.07796906325472734,
+        "apiMemory": 91815936.0,
+        "dbMemory": 178241536.0,
+        "k6Memory": 1634054144.0,
+        "fpmActive": 2.0,
+        "fpmQueue": 0.0,
+        "dbThreads": 3.0,
+        "dropped": 0
+      }
+    },
+    {
+      "label": "after-60-90s",
+      "perMinute": 1200,
+      "ramp": 0,
+      "hold": 30,
+      "rampStart": 260,
+      "holdStart": 260,
+      "end": 290,
+      "requests": 3869,
+      "requestsPerSecond": 128.96666666666667,
+      "failedRate": 0,
+      "readP95": 7.148161999999999,
+      "readP99": 9.219459460000003,
+      "writeP95": 35.5918506,
+      "writeP99": 48.23284100000001,
+      "monitoring": {
+        "apiCpu": 0.6748698612284043,
+        "webCpu": 0.058662123483936915,
+        "dbCpu": 0.051899389951162084,
+        "k6Cpu": 0.08883950660029262,
+        "apiMemory": 91435008.0,
+        "dbMemory": 174432256.0,
+        "k6Memory": 1633783808.0,
+        "fpmActive": 3.0,
+        "fpmQueue": 0.0,
+        "dbThreads": 2.0,
+        "dropped": 0
+      }
+    },
+    {
+      "label": "after-90-210s",
+      "perMinute": 1200,
+      "ramp": 0,
+      "hold": 120,
+      "rampStart": 290,
+      "holdStart": 290,
+      "end": 410,
+      "requests": 15553,
+      "requestsPerSecond": 129.60833333333332,
+      "failedRate": 0,
+      "readP95": 7.170634699999995,
+      "readP99": 9.746467270000002,
+      "writeP95": 36.903284799999994,
+      "writeP99": 47.97789736,
+      "monitoring": {
+        "apiCpu": 0.663396332429362,
+        "webCpu": 0.058614828570357616,
+        "dbCpu": 0.05247683844499745,
+        "k6Cpu": 0.08364325057994113,
+        "apiMemory": 95002624.0,
+        "dbMemory": 175271936.0,
+        "k6Memory": 774328320.0,
+        "fpmActive": 3.0,
+        "fpmQueue": 1.0,
+        "dbThreads": 2.0,
+        "dropped": 0
+      }
+    }
+  ]
+}
