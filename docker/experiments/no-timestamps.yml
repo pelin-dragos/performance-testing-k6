@@ -1,0 +1,5 @@
+# Experiment: OPcache never checks whether a file changed.
+services:
+  laravel-api:
+    environment:
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"

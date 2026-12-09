@@ -1,6 +1,6 @@
 // Stress, spike and soak: the same traffic mix, with a total rate that changes over time.
 //
-//   PROFILE      stress, spike or soak
+//   PROFILE      stress, spike, soak or capacity (used by scripts/experiments.py)
 //   SOAK_MINUTES length of the soak (default 120), measured in ten equal parts
 //
 // These runs are meant to find where things go wrong, so slow or failed requests do not fail
@@ -35,6 +35,12 @@ const PROFILES = {
     step("after-90-210s", NORMAL, 0, 120),
   ],
   soak: soakSteps(Number(__ENV.SOAK_MINUTES ?? 120)),
+  // Short: the normal load, then more than the application can take.
+  capacity: [
+    step("warmup", NORMAL, 0, 30),
+    step("normal", NORMAL, 0, 60),
+    step("overload", 4800, 15, 90),
+  ],
 };
 
 const PROFILE = __ENV.PROFILE;

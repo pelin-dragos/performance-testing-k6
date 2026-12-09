@@ -1,0 +1,231 @@
+{
+  "conditions": {
+    "measuredAt": "2026-12-09 07:23 UTC",
+    "host": "Windows 11",
+    "docker": {
+      "version": "29.9.3",
+      "cpus": 32,
+      "memoryBytes": 33174540288
+    },
+    "k6Image": "grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276",
+    "containerLimits": {
+      "k6": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "laravel-api": {
+        "cpus": 2,
+        "memoryBytes": 1073741824
+      },
+      "mailcatcher": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      },
+      "mariadb": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "web": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      }
+    },
+    "applicationCommit": "fbe6d4165262001eccec0a39d08c3567fa154192",
+    "data": "seed plus 50 test users",
+    "cache": "warm"
+  },
+  "runs": {
+    "control": [
+      {
+        "normalReadP95": 7.390757,
+        "normalWriteP95": 37.13285809999999,
+        "normalApiCpu": 0.6680338385330015,
+        "normalDbCpu": 0.0536823468993306,
+        "overloadRps": 413.5444444444444,
+        "overloadReadP95": 2093.616793,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.381284599999999,
+        "normalWriteP95": 36.331167,
+        "normalApiCpu": 0.7077399037262692,
+        "normalDbCpu": 0.051639262149567496,
+        "overloadRps": 414.9555555555556,
+        "overloadReadP95": 2102.924627,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.417433499999999,
+        "normalWriteP95": 36.975095599999996,
+        "normalApiCpu": 0.698435427208298,
+        "normalDbCpu": 0.05446733735861517,
+        "overloadRps": 416.6333333333333,
+        "overloadReadP95": 2090.5506394,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ],
+    "pool-10": [
+      {
+        "normalReadP95": 7.374344749999996,
+        "normalWriteP95": 37.907514799999994,
+        "normalApiCpu": 0.6739278216308686,
+        "normalDbCpu": 0.05357667327013549,
+        "overloadRps": 390.7888888888889,
+        "overloadReadP95": 2279.3042324000003,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.297532199999997,
+        "normalWriteP95": 37.66192709999999,
+        "normalApiCpu": 0.7042194301059214,
+        "normalDbCpu": 0.05351860544771584,
+        "overloadRps": 384.74444444444447,
+        "overloadReadP95": 2316.0798815999997,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.415216249999999,
+        "normalWriteP95": 37.22256579999999,
+        "normalApiCpu": 0.6782783213001145,
+        "normalDbCpu": 0.05461773611393685,
+        "overloadRps": 388.85555555555555,
+        "overloadReadP95": 2294.25042655,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ],
+    "no-timestamps": [
+      {
+        "normalReadP95": 7.557595549999999,
+        "normalWriteP95": 37.6776494,
+        "normalApiCpu": 0.7023394091580892,
+        "normalDbCpu": 0.05364710009176261,
+        "overloadRps": 413.56666666666666,
+        "overloadReadP95": 2117.45749095,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.315048,
+        "normalWriteP95": 37.69705534999999,
+        "normalApiCpu": 0.6901769009514713,
+        "normalDbCpu": 0.053038780080942226,
+        "overloadRps": 413.6333333333333,
+        "overloadReadP95": 2106.5847716,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.4253436,
+        "normalWriteP95": 37.003094000000004,
+        "normalApiCpu": 0.6912946853075256,
+        "normalDbCpu": 0.0542232985402891,
+        "overloadRps": 413.65555555555557,
+        "overloadReadP95": 2104.1761591,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ],
+    "debug-off": [
+      {
+        "normalReadP95": 7.198781849999998,
+        "normalWriteP95": 37.323678199999996,
+        "normalApiCpu": 0.6878631127926061,
+        "normalDbCpu": 0.05335882101572617,
+        "overloadRps": 413.53333333333336,
+        "overloadReadP95": 2106.1741055,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.455794249999999,
+        "normalWriteP95": 36.1799949,
+        "normalApiCpu": 0.6884585252014862,
+        "normalDbCpu": 0.05225732877694573,
+        "overloadRps": 410.2111111111111,
+        "overloadReadP95": 2105.8424485,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 7.316412249999994,
+        "normalWriteP95": 36.9341972,
+        "normalApiCpu": 0.6859869728608772,
+        "normalDbCpu": 0.05383564186445271,
+        "overloadRps": 411.4555555555556,
+        "overloadReadP95": 2104.6286041,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ],
+    "config-cache": [
+      {
+        "normalReadP95": 5.6820284999999995,
+        "normalWriteP95": 35.56922629999999,
+        "normalApiCpu": 0.5244498819592177,
+        "normalDbCpu": 0.05318955951961864,
+        "overloadRps": 518.5777777777778,
+        "overloadReadP95": 140.68372899999994,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 5.567503899999996,
+        "normalWriteP95": 34.8363716,
+        "normalApiCpu": 0.5064149999288485,
+        "normalDbCpu": 0.052749172254906516,
+        "overloadRps": 518.1666666666666,
+        "overloadReadP95": 167.98843800000003,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 5.79372425,
+        "normalWriteP95": 35.1538552,
+        "normalApiCpu": 0.5089019197496071,
+        "normalDbCpu": 0.0533648176696765,
+        "overloadRps": 516.3777777777777,
+        "overloadReadP95": 78.64711264999998,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ],
+    "no-cache": [
+      {
+        "normalReadP95": 11.87219455,
+        "normalWriteP95": 38.332891000000004,
+        "normalApiCpu": 0.9010504729426948,
+        "normalDbCpu": 0.23485424989306328,
+        "overloadRps": 293.84444444444443,
+        "overloadReadP95": 3669.1526010000002,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 11.855974649999999,
+        "normalWriteP95": 36.108585000000005,
+        "normalApiCpu": 0.8985364851997445,
+        "normalDbCpu": 0.2322618890696547,
+        "overloadRps": 291.5888888888889,
+        "overloadReadP95": 3718.8442127499998,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      },
+      {
+        "normalReadP95": 11.838959349999994,
+        "normalWriteP95": 39.00698164999999,
+        "normalApiCpu": 0.9262121434149267,
+        "normalDbCpu": 0.2388915468523131,
+        "overloadRps": 292.4888888888889,
+        "overloadReadP95": 3724.4971795,
+        "failedRate": 0,
+        "failedWriteRate": 0
+      }
+    ]
+  }
+}

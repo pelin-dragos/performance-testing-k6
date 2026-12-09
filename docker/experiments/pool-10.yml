@@ -1,0 +1,5 @@
+# Experiment: pm.max_children 10 instead of 5.
+services:
+  laravel-api:
+    volumes:
+      - ./php/zzz-pool-10.conf:/usr/local/etc/php-fpm.d/zzz-pool-10.conf:ro

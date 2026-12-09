@@ -41,8 +41,18 @@ PERF_USERS = 50  # must match k6/lib/auth.js
 MAX_EXTRA_PRODUCTS = 100_000
 
 
+# Extra compose files, set by experiments. Every compose call must see them: otherwise `run`
+# would notice a difference and recreate the application with the default settings.
+OVERRIDES: list[Path] = []
+
+
+def compose_command(*args: str) -> list[str]:
+    files = [part for path in (COMPOSE_FILE, *OVERRIDES) for part in ("-f", str(path))]
+    return ["docker", "compose", *files, *args]
+
+
 def compose(*args: str) -> int:
-    return subprocess.run(["docker", "compose", "-f", str(COMPOSE_FILE), *args]).returncode
+    return subprocess.run(compose_command(*args)).returncode
 
 
 def checked(*args: str) -> None:
@@ -113,8 +123,7 @@ def data(extra_products: str = "0") -> None:
         sql = data_sql(int(extra_products))
     except ValueError as error:
         sys.exit(str(error))
-    command = ["docker", "compose", "-f", str(COMPOSE_FILE), "exec", "-T", "mariadb",
-               "mysql", "-uroot", "-proot", "toolshop"]  # fmt: skip
+    command = compose_command("exec", "-T", "mariadb", "mysql", "-uroot", "-proot", "toolshop")
     code = subprocess.run(command, input=sql, text=True).returncode
     if code:
         sys.exit(code)

@@ -1,0 +1,5 @@
+# Experiment: Laravel debug mode off. An environment variable wins over the .env file.
+services:
+  laravel-api:
+    environment:
+      APP_DEBUG: "false"

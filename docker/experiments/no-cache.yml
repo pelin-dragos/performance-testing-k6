@@ -1,0 +1,5 @@
+# Experiment: no application cache between requests (the array driver forgets after each one).
+services:
+  laravel-api:
+    environment:
+      CACHE_DRIVER: array

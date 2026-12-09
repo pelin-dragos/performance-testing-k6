@@ -36,4 +36,4 @@ mypy_path = "scripts"
 
 [tool.ruff.lint.isort]
 # `baseline/` also exists as a folder of results, which would confuse the guess.
-known-first-party = ["baseline", "load", "stack"]
+known-first-party = ["baseline", "experiments", "load", "stack"]
