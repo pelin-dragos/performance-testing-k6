@@ -73,7 +73,7 @@ services:
   # so the results described the file sharing, not the application (docs/stage-1-spikes.md).
   composer:
     profiles: ["setup"]
-    image: composer:2.6.6
+    image: composer:2.11.2
     working_dir: /var/www
     entrypoint: ["/bin/sh", "-c"]
     command:
