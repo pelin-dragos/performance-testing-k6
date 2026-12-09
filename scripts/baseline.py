@@ -1,14 +1,16 @@
 """Measure the baseline: the same load several times, and how much the runs differ by themselves.
 
-Usage: python scripts/baseline.py [repetitions]
+Usage: python scripts/baseline.py [repetitions] [--journeys N] [--duration 5m] [--out DIR]
 
-Writes baseline/baseline.json (numbers and conditions) and baseline/baseline.md. It refuses to
-run while containers of other projects are running, and discards nothing: a run that breaks a
-threshold or drops iterations stops the whole measurement.
+Writes baseline.json (numbers and conditions) and baseline.md to DIR (default baseline/). It
+refuses to run while containers of other projects are running, and discards nothing: a run that
+breaks a threshold or drops iterations stops the whole measurement. CI uses the options to measure
+a lighter load into a folder of its own, because a runner is not this machine.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import platform
@@ -16,6 +18,7 @@ import statistics
 import subprocess
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import stack
@@ -79,7 +82,7 @@ def foreign_containers() -> list[str]:
     return [line.split()[0] for line in lines if not line.endswith(" " + PROJECT)]
 
 
-def conditions() -> dict[str, Any]:
+def conditions(journeys: int = JOURNEYS_PER_MINUTE, duration: str = DURATION) -> dict[str, Any]:
     config = json.loads(
         output(
             "docker",
@@ -110,8 +113,8 @@ def conditions() -> dict[str, Any]:
         "applicationCommit": stack.COMMIT,
         "data": f"seed plus {stack.PERF_USERS} test users",
         "script": SCRIPT,
-        "journeysPerMinute": JOURNEYS_PER_MINUTE,
-        "duration": DURATION,
+        "journeysPerMinute": journeys,
+        "duration": duration,
         "cache": CACHE,
     }
 
@@ -154,14 +157,14 @@ def markdown(baseline: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def main(repetitions: int) -> None:
+def main(repetitions: int, journeys: int, duration: str, out: Path) -> None:
     if repetitions < MIN_REPETITIONS:
         sys.exit(f"At least {MIN_REPETITIONS} repetitions.")
     others = foreign_containers()
     if others:
         sys.exit(f"Stop these containers first, they would disturb the runs: {', '.join(others)}")
 
-    facts = conditions()
+    facts = conditions(journeys, duration)
     report = stack.ROOT / "reports" / "mixed.json"
     runs: list[Run] = []
     os.environ.pop("PERF_PRODUCTS", None)
@@ -172,9 +175,9 @@ def main(repetitions: int) -> None:
             SCRIPT,
             "--quiet",
             "-e",
-            f"JOURNEYS_PER_MINUTE={JOURNEYS_PER_MINUTE}",
+            f"JOURNEYS_PER_MINUTE={journeys}",
             "-e",
-            f"DURATION={DURATION}",
+            f"DURATION={duration}",
             "-e",
             f"CACHE={CACHE}",
         )  # exits if a threshold fails
@@ -184,14 +187,19 @@ def main(repetitions: int) -> None:
             sys.exit(f"Containers appeared during the run: {', '.join(others)}. Start again.")
 
     baseline = {"conditions": facts, "endpoints": aggregate(runs), "runs": runs}
-    folder = stack.ROOT / "baseline"
-    folder.mkdir(exist_ok=True)
-    (folder / "baseline.json").write_text(
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "baseline.json").write_text(
         json.dumps(baseline, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    (folder / "baseline.md").write_text(markdown(baseline), encoding="utf-8", newline="\n")
-    print(f"Written to {folder}")
+    (out / "baseline.md").write_text(markdown(baseline), encoding="utf-8", newline="\n")
+    print(f"Written to {out}")
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 5)
+    parser = argparse.ArgumentParser(description="Measure a baseline.")
+    parser.add_argument("repetitions", nargs="?", type=int, default=5)
+    parser.add_argument("--journeys", type=int, default=JOURNEYS_PER_MINUTE)
+    parser.add_argument("--duration", default=DURATION)
+    parser.add_argument("--out", type=Path, default=stack.ROOT / "baseline")
+    args = parser.parse_args()
+    main(args.repetitions, args.journeys, args.duration, args.out)

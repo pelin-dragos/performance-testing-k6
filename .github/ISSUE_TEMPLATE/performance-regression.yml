@@ -1,0 +1,23 @@
+name: Performance regression
+description: An endpoint got slower than the recorded baseline allows
+labels: [performance]
+body:
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint
+      placeholder: GET /products
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: Typical p95 measured, the limit, and a link to the run that showed it.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed
+      description: The first run that was slower, and what went into it.
