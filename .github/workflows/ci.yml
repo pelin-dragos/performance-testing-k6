@@ -1,0 +1,161 @@
+name: CI
+
+# One workflow for pull requests, merges to main and the nightly run.
+# - pull requests and main: lint, types and unit tests; then the smoke test and a short, light load
+#   that blocks only on errors and on a generous latency ceiling (shared runners are noisy)
+# - nightly: three longer runs, compared with the baseline recorded on a runner (ci-baseline/);
+#   a slower endpoint is a warning until the repository variable PERF_GATE_BLOCKING is "true"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 3 * * *" # nightly, 03:23 UTC (off the hour, when runners are less busy)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a pull request makes the older run pointless; a run on main is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # What the nightly run and the recorded baseline have in common. The baseline is only valid for
+  # this load: scripts/compare.py refuses to compare runs made under other conditions.
+  NIGHTLY_RUNS: "3"
+  NIGHTLY_JOURNEYS: "600"
+  NIGHTLY_DURATION: "3m"
+
+jobs:
+  quality:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  smoke-and-load:
+    name: Smoke test and short load
+    needs: [quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the application and run the smoke test
+        run: python scripts/stack.py smoke
+      # Fails on any threshold of k6/mixed.js: failed requests, failed orders, dropped iterations
+      # and a p95 of reads above 500 ms. The load is a quarter of the baseline on purpose.
+      - name: Short load (2 minutes, 300 journeys per minute)
+        run: python scripts/stack.py measure mixed.js --quiet -e JOURNEYS_PER_MINUTE=300 -e DURATION=2m
+      - name: Container logs
+        if: failure()
+        run: docker compose -f docker/compose.yml --profile load logs --no-color --tail=300 > reports/containers.log
+      - name: Keep the run report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: short-load-report
+          path: reports/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Stop and remove everything
+        if: always()
+        run: python scripts/stack.py down
+
+  nightly:
+    name: Nightly load against the baseline
+    # Not for pull requests or merges: it takes about 20 minutes and its answer is a trend.
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    needs: [quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PERF_GATE_BLOCKING: ${{ vars.PERF_GATE_BLOCKING }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the application
+        run: python scripts/stack.py up
+      - name: Measure
+        run: >
+          python scripts/baseline.py "$NIGHTLY_RUNS"
+          --journeys "$NIGHTLY_JOURNEYS" --duration "$NIGHTLY_DURATION" --out reports/nightly
+      - name: Compare with the recorded baseline
+        id: compare
+        run: |
+          if [ ! -f ci-baseline/baseline.json ]; then
+            {
+              echo "### No baseline recorded yet"
+              echo "Download the artifact \`nightly-measurement\`, check it, and commit"
+              echo "\`baseline.json\` as \`ci-baseline/baseline.json\` in a pull request."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "recorded=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+          flag=""
+          if [ "${PERF_GATE_BLOCKING}" = "true" ]; then flag="--fail"; fi
+          python scripts/compare.py ci-baseline/baseline.json reports/nightly/baseline.json \
+            $flag --summary "$GITHUB_STEP_SUMMARY" --html reports/nightly/index.html
+      - name: Container logs
+        if: failure()
+        run: docker compose -f docker/compose.yml --profile load logs --no-color --tail=300 > reports/containers.log
+      - name: Keep the measurement
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-measurement
+          path: reports/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Stop and remove everything
+        if: always()
+        run: python scripts/stack.py down
+    outputs:
+      recorded: ${{ steps.compare.outputs.recorded }}
+
+  publish-report:
+    name: Publish the report
+    # Only a nightly or manual run that was compared with a baseline has a page worth publishing.
+    needs: [nightly]
+    if: ${{ needs.nightly.outputs.recorded == 'true' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the report to the gh-pages branch, nothing else
+    concurrency:
+      group: pages-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nightly-measurement
+          path: measurement
+      - name: Publish to the gh-pages branch
+        run: |
+          set -euo pipefail
+          git init --initial-branch=gh-pages pages
+          cd pages
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          cp ../measurement/nightly/index.html ../measurement/nightly/baseline.json .
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "report: ${GITHUB_SHA::7} (${GITHUB_EVENT_NAME})"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # Only the latest report is kept, so the branch is replaced rather than extended.
+          git push --force origin HEAD:gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}

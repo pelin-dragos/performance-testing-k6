@@ -166,7 +166,12 @@ def k6_arguments(script: str, extra: list[str]) -> list[str]:
 
 def run(script: str, *extra: str) -> None:
     """Exit with k6's own code, so a crossed threshold fails the caller (and CI)."""
-    (ROOT / "reports").mkdir(exist_ok=True)  # or Docker creates it, owned by root on Linux
+    # Created here, or Docker creates it owned by root on Linux. The k6 image runs as an
+    # unprivileged user that is not ours, so everyone may write to it (it only holds our own
+    # run reports).
+    reports = ROOT / "reports"
+    reports.mkdir(exist_ok=True)
+    reports.chmod(0o777)
     try:
         arguments = k6_arguments(script, list(extra))
     except ValueError as error:
