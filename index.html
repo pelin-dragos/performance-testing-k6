@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Load measurement</title>
+<style>body{font:16px/1.5 system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem}
+td,th{padding:.2rem .6rem;text-align:right}th:first-child,td:first-child{text-align:left}
+</style>
+</head><body>
+<h1>Load measurement against the recorded baseline</h1>
+<p>Measured 2026-12-11 19:57 UTC: 3 runs of 3m at
+600 journeys per minute on a GitHub runner. Failed requests:
+0. Typical p95 in ms.</p>
+<table><thead><tr><th>Endpoint</th><th>Baseline p95</th><th>Limit</th><th>Measured p95</th>
+<th>Result</th></tr></thead><tbody>
+<tr><td><code>GET /carts/{id}</code></td><td>11.11</td><td>18.8</td><td>17.89</td><td>ok</td></tr>
+<tr><td><code>GET /categories/tree</code></td><td>8.15</td><td>13.4</td><td>11.98</td><td>ok</td></tr>
+<tr><td><code>GET /invoices</code></td><td>15.4</td><td>-</td><td>26.27</td><td>unlimited</td></tr>
+<tr><td><code>GET /products</code></td><td>9.47</td><td>15.4</td><td>14.53</td><td>ok</td></tr>
+<tr><td><code>GET /products/search</code></td><td>9.21</td><td>14.7</td><td>13.74</td><td>ok</td></tr>
+<tr><td><code>GET /products/{id}</code></td><td>9.17</td><td>15.5</td><td>13.87</td><td>ok</td></tr>
+<tr><td><code>GET /products/{id}/related</code></td><td>8.61</td><td>15.6</td><td>13.75</td><td>ok</td></tr>
+<tr><td><code>GET /products?filter</code></td><td>9.83</td><td>15.4</td><td>15.44</td><td>slower</td></tr>
+<tr><td><code>POST /carts</code></td><td>15.7</td><td>155.4</td><td>19.99</td><td>ok</td></tr>
+<tr><td><code>POST /carts/{id}</code></td><td>21.35</td><td>213.5</td><td>22.43</td><td>ok</td></tr>
+<tr><td><code>POST /invoices</code></td><td>167.27</td><td>-</td><td>82.87</td><td>unlimited</td></tr>
+<tr><td><code>POST /invoices/guest</code></td><td>115.34</td><td>-</td><td>92.07</td><td>unlimited</td></tr>
+<tr><td><code>POST /users/login</code></td><td>66.58</td><td>-</td><td>99.75</td><td>unlimited</td></tr>
+</tbody></table>
+<p>A shared runner is not production and not the author's machine: only compare this page with
+its own history.</p>
+</body></html>
