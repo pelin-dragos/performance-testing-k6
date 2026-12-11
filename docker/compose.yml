@@ -38,6 +38,8 @@ services:
     volumes:
       - api-source:/var/www
       - ./php/zz-status.conf:/usr/local/etc/php-fpm.d/zz-status.conf:ro
+      - ./php/zzz-planted-delay.conf:/usr/local/etc/php-fpm.d/zzz-planted-delay.conf:ro
+      - ./php/planted-delay.php:/usr/local/etc/planted-delay.php:ro
     depends_on:
       mariadb:
         condition: service_healthy
