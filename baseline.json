@@ -1,0 +1,564 @@
+{
+  "conditions": {
+    "measuredAt": "2026-12-26 10:25 UTC",
+    "host": "Linux 7.0.0-1024-azure",
+    "docker": {
+      "version": "29.4.2",
+      "cpus": 4,
+      "memoryBytes": 16758362112
+    },
+    "k6Image": "grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276",
+    "containerLimits": {
+      "k6": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "laravel-api": {
+        "cpus": 2,
+        "memoryBytes": 1073741824
+      },
+      "mailcatcher": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      },
+      "mariadb": {
+        "cpus": 1,
+        "memoryBytes": 1073741824
+      },
+      "web": {
+        "cpus": 0.5,
+        "memoryBytes": 268435456
+      }
+    },
+    "applicationCommit": "fbe6d4165262001eccec0a39d08c3567fa154192",
+    "data": "seed plus 50 test users",
+    "script": "mixed.js",
+    "journeysPerMinute": 600,
+    "duration": "3m",
+    "cache": "warm"
+  },
+  "endpoints": {
+    "GET /carts/{id}": {
+      "minSamples": 361,
+      "median": {
+        "typical": 8.91,
+        "min": 8.84,
+        "max": 8.95
+      },
+      "p95": {
+        "typical": 12.37,
+        "min": 11.84,
+        "max": 12.73
+      },
+      "p99": {
+        "typical": 15.66,
+        "min": 13.53,
+        "max": 20.93
+      },
+      "p95Limit": 17.7
+    },
+    "GET /categories/tree": {
+      "minSamples": 1440,
+      "median": {
+        "typical": 6.46,
+        "min": 6.4,
+        "max": 6.52
+      },
+      "p95": {
+        "typical": 8.83,
+        "min": 8.79,
+        "max": 8.99
+      },
+      "p99": {
+        "typical": 10.36,
+        "min": 10.23,
+        "max": 12.59
+      },
+      "p95Limit": 14.0
+    },
+    "GET /invoices": {
+      "minSamples": 37,
+      "median": {
+        "typical": 14.04,
+        "min": 13.9,
+        "max": 14.15
+      },
+      "p95": {
+        "typical": 17.26,
+        "min": 17.17,
+        "max": 20.03
+      },
+      "p99": {
+        "typical": 20.37,
+        "min": 18.39,
+        "max": 24.6
+      },
+      "p95Limit": null
+    },
+    "GET /products": {
+      "minSamples": 1440,
+      "median": {
+        "typical": 7.69,
+        "min": 7.63,
+        "max": 7.71
+      },
+      "p95": {
+        "typical": 11.03,
+        "min": 10.86,
+        "max": 11.3
+      },
+      "p99": {
+        "typical": 14.03,
+        "min": 13.68,
+        "max": 14.97
+      },
+      "p95Limit": 16.3
+    },
+    "GET /products/search": {
+      "minSamples": 1440,
+      "median": {
+        "typical": 7.23,
+        "min": 7.23,
+        "max": 7.32
+      },
+      "p95": {
+        "typical": 10.1,
+        "min": 9.97,
+        "max": 10.36
+      },
+      "p99": {
+        "typical": 12.84,
+        "min": 12.48,
+        "max": 13.18
+      },
+      "p95Limit": 15.4
+    },
+    "GET /products/{id}": {
+      "minSamples": 2160,
+      "median": {
+        "typical": 6.83,
+        "min": 6.81,
+        "max": 6.9
+      },
+      "p95": {
+        "typical": 10.03,
+        "min": 9.69,
+        "max": 10.32
+      },
+      "p99": {
+        "typical": 15.01,
+        "min": 14.4,
+        "max": 16.27
+      },
+      "p95Limit": 15.3
+    },
+    "GET /products/{id}/related": {
+      "minSamples": 2160,
+      "median": {
+        "typical": 6.88,
+        "min": 6.86,
+        "max": 6.92
+      },
+      "p95": {
+        "typical": 10.01,
+        "min": 9.73,
+        "max": 10.14
+      },
+      "p99": {
+        "typical": 15.1,
+        "min": 13.59,
+        "max": 15.31
+      },
+      "p95Limit": 15.1
+    },
+    "GET /products?filter": {
+      "minSamples": 1440,
+      "median": {
+        "typical": 7.63,
+        "min": 7.62,
+        "max": 7.71
+      },
+      "p95": {
+        "typical": 10.9,
+        "min": 10.83,
+        "max": 11.35
+      },
+      "p99": {
+        "typical": 14.05,
+        "min": 13.81,
+        "max": 15.36
+      },
+      "p95Limit": 16.4
+    },
+    "POST /carts": {
+      "minSamples": 361,
+      "median": {
+        "typical": 8.26,
+        "min": 8.25,
+        "max": 8.32
+      },
+      "p95": {
+        "typical": 14.78,
+        "min": 13.51,
+        "max": 15.76
+      },
+      "p99": {
+        "typical": 18.38,
+        "min": 16.56,
+        "max": 18.82
+      },
+      "p95Limit": 20.8
+    },
+    "POST /carts/{id}": {
+      "minSamples": 719,
+      "median": {
+        "typical": 12.77,
+        "min": 12.64,
+        "max": 12.79
+      },
+      "p95": {
+        "typical": 16.78,
+        "min": 16.42,
+        "max": 16.97
+      },
+      "p99": {
+        "typical": 20.0,
+        "min": 19.78,
+        "max": 20.39
+      },
+      "p95Limit": 22.0
+    },
+    "POST /invoices": {
+      "minSamples": 37,
+      "median": {
+        "typical": 42.41,
+        "min": 40.67,
+        "max": 43.34
+      },
+      "p95": {
+        "typical": 54.96,
+        "min": 54.23,
+        "max": 60.01
+      },
+      "p99": {
+        "typical": 86.89,
+        "min": 74.69,
+        "max": 87.52
+      },
+      "p95Limit": null
+    },
+    "POST /invoices/guest": {
+      "minSamples": 54,
+      "median": {
+        "typical": 40.24,
+        "min": 39.87,
+        "max": 42.26
+      },
+      "p95": {
+        "typical": 80.07,
+        "min": 51.16,
+        "max": 81.51
+      },
+      "p99": {
+        "typical": 85.45,
+        "min": 70.99,
+        "max": 179.23
+      },
+      "p95Limit": null
+    },
+    "POST /users/login": {
+      "minSamples": 8,
+      "median": {
+        "typical": 74.99,
+        "min": 74.27,
+        "max": 77.43
+      },
+      "p95": {
+        "typical": 80.29,
+        "min": 76.57,
+        "max": 87.09
+      },
+      "p99": {
+        "typical": 80.42,
+        "min": 77.14,
+        "max": 88.88
+      },
+      "p95Limit": null
+    }
+  },
+  "runs": [
+    {
+      "journeysPerMinute": 600,
+      "duration": "3m",
+      "cache": "warm",
+      "requests": 11783,
+      "requestsPerSecond": 63.53599115592333,
+      "failedRate": 0,
+      "checksRate": 1,
+      "droppedIterations": 0,
+      "failedThresholds": [],
+      "endpoints": {
+        "GET /categories/tree": {
+          "count": 1440,
+          "median": 6.5242645,
+          "p95": 8.98578025,
+          "p99": 12.588263329999998
+        },
+        "GET /products": {
+          "count": 1440,
+          "median": 7.694637999999999,
+          "p95": 11.304872599999998,
+          "p99": 14.966589479999989
+        },
+        "GET /products?filter": {
+          "count": 1440,
+          "median": 7.7111205,
+          "p95": 11.34981635,
+          "p99": 15.363627809999985
+        },
+        "GET /products/search": {
+          "count": 1440,
+          "median": 7.323945,
+          "p95": 10.356632099999999,
+          "p99": 13.184512809999996
+        },
+        "GET /products/{id}": {
+          "count": 2162,
+          "median": 6.895287,
+          "p95": 10.320943149999996,
+          "p99": 16.274213179999983
+        },
+        "GET /products/{id}/related": {
+          "count": 2162,
+          "median": 6.919662,
+          "p95": 10.136849249999996,
+          "p99": 15.095402819999961
+        },
+        "GET /carts/{id}": {
+          "count": 363,
+          "median": 8.912676,
+          "p95": 12.732114499999994,
+          "p99": 20.92882716
+        },
+        "GET /invoices": {
+          "count": 37,
+          "median": 14.044,
+          "p95": 20.0294942,
+          "p99": 24.600291480000003
+        },
+        "POST /carts": {
+          "count": 363,
+          "median": 8.257129,
+          "p95": 15.757948699999986,
+          "p99": 18.818369039999997
+        },
+        "POST /carts/{id}": {
+          "count": 722,
+          "median": 12.768578999999999,
+          "p95": 16.9726188,
+          "p99": 20.002486649999994
+        },
+        "POST /users/login": {
+          "count": 8,
+          "median": 74.9935,
+          "p95": 80.28556595,
+          "p99": 80.42247559
+        },
+        "POST /invoices": {
+          "count": 37,
+          "median": 42.408749,
+          "p95": 54.95903439999995,
+          "p99": 74.69145936000001
+        },
+        "POST /invoices/guest": {
+          "count": 55,
+          "median": 40.236837,
+          "p95": 80.07485419999999,
+          "p99": 179.22780356000018
+        }
+      }
+    },
+    {
+      "journeysPerMinute": 600,
+      "duration": "3m",
+      "cache": "warm",
+      "requests": 11775,
+      "requestsPerSecond": 63.04119255994612,
+      "failedRate": 0,
+      "checksRate": 1,
+      "droppedIterations": 0,
+      "failedThresholds": [],
+      "endpoints": {
+        "GET /categories/tree": {
+          "count": 1441,
+          "median": 6.458225,
+          "p95": 8.834521,
+          "p99": 10.2260182
+        },
+        "GET /products": {
+          "count": 1441,
+          "median": 7.705142,
+          "p95": 11.029522,
+          "p99": 14.030022799999978
+        },
+        "GET /products?filter": {
+          "count": 1441,
+          "median": 7.629105,
+          "p95": 10.833525,
+          "p99": 14.046536599999998
+        },
+        "GET /products/search": {
+          "count": 1441,
+          "median": 7.228209,
+          "p95": 9.97079,
+          "p99": 12.475240599999987
+        },
+        "GET /products/{id}": {
+          "count": 2160,
+          "median": 6.8330485,
+          "p95": 9.68744575,
+          "p99": 14.399149029999991
+        },
+        "GET /products/{id}/related": {
+          "count": 2160,
+          "median": 6.8833865,
+          "p95": 9.727387849999998,
+          "p99": 13.587734659999981
+        },
+        "GET /carts/{id}": {
+          "count": 361,
+          "median": 8.950038,
+          "p95": 12.368886,
+          "p99": 15.655738399999983
+        },
+        "GET /invoices": {
+          "count": 37,
+          "median": 14.15368,
+          "p95": 17.2575148,
+          "p99": 20.371184400000004
+        },
+        "POST /carts": {
+          "count": 361,
+          "median": 8.253593,
+          "p95": 13.509046,
+          "p99": 16.5554514
+        },
+        "POST /carts/{id}": {
+          "count": 719,
+          "median": 12.788843,
+          "p95": 16.775089400000002,
+          "p99": 19.779310860000006
+        },
+        "POST /users/login": {
+          "count": 8,
+          "median": 74.273223,
+          "p95": 76.57162484999999,
+          "p99": 77.13630337
+        },
+        "POST /invoices": {
+          "count": 37,
+          "median": 40.665916,
+          "p95": 54.22916799999986,
+          "p99": 86.8876656
+        },
+        "POST /invoices/guest": {
+          "count": 54,
+          "median": 39.871168999999995,
+          "p95": 51.15520379999999,
+          "p99": 70.99307866999997
+        }
+      }
+    },
+    {
+      "journeysPerMinute": 600,
+      "duration": "3m",
+      "cache": "warm",
+      "requests": 11852,
+      "requestsPerSecond": 63.69247482182958,
+      "failedRate": 0,
+      "checksRate": 1,
+      "droppedIterations": 0,
+      "failedThresholds": [],
+      "endpoints": {
+        "GET /categories/tree": {
+          "count": 1440,
+          "median": 6.400240500000001,
+          "p95": 8.788025949999998,
+          "p99": 10.356227269999996
+        },
+        "GET /products": {
+          "count": 1440,
+          "median": 7.6270275000000005,
+          "p95": 10.8648251,
+          "p99": 13.677625489999999
+        },
+        "GET /products?filter": {
+          "count": 1440,
+          "median": 7.622403,
+          "p95": 10.904533049999998,
+          "p99": 13.812244929999983
+        },
+        "GET /products/search": {
+          "count": 1440,
+          "median": 7.2323355,
+          "p95": 10.10273585,
+          "p99": 12.836832769999964
+        },
+        "GET /products/{id}": {
+          "count": 2185,
+          "median": 6.808715,
+          "p95": 10.03478359999999,
+          "p99": 15.009151199999938
+        },
+        "GET /products/{id}/related": {
+          "count": 2185,
+          "median": 6.862742,
+          "p95": 10.014282799999995,
+          "p99": 15.310154119999913
+        },
+        "GET /carts/{id}": {
+          "count": 363,
+          "median": 8.837586,
+          "p95": 11.841636499999998,
+          "p99": 13.533385399999995
+        },
+        "GET /invoices": {
+          "count": 37,
+          "median": 13.904834,
+          "p95": 17.174859999999995,
+          "p99": 18.3883328
+        },
+        "POST /carts": {
+          "count": 363,
+          "median": 8.31649,
+          "p95": 14.7805038,
+          "p99": 18.37935066
+        },
+        "POST /carts/{id}": {
+          "count": 745,
+          "median": 12.641284,
+          "p95": 16.420176999999995,
+          "p99": 20.394652599999986
+        },
+        "POST /users/login": {
+          "count": 8,
+          "median": 77.430216,
+          "p95": 87.09330924999999,
+          "p99": 88.88280744999999
+        },
+        "POST /invoices": {
+          "count": 37,
+          "median": 43.336692,
+          "p95": 60.01023979999986,
+          "p99": 87.5190198
+        },
+        "POST /invoices/guest": {
+          "count": 55,
+          "median": 42.261734,
+          "p95": 81.509183,
+          "p99": 85.45277708
+        }
+      }
+    }
+  ]
+}
