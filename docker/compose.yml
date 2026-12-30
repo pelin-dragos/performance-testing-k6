@@ -136,7 +136,7 @@ services:
   # Reads container CPU and memory. It needs the Docker socket and host paths, which is broad
   # access: acceptable on a local or CI machine, not something to copy to a shared host.
   cadvisor:
-    image: ghcr.io/google/cadvisor:0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    image: ghcr.io/google/cadvisor:v0.62.0@sha256:9147ad910480c9e00cc47cd5519b9477de2e91c643faa9f85f1226cb3a23d8f3
     command: ["--docker_only=true", "--housekeeping_interval=2s", "--store_container_labels=false",
       "--whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project"]
     volumes:
